@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+
+<body class="bg-gray-100 min-h-screen">
+
+    <!-- Navbar -->
+    <nav class="bg-blue-600 text-white px-6 py-5 shadow-lg">
+        <h1 class="text-2xl md:text-3xl font-bold">
+            🛍️ Product Details
+        </h1>
+    </nav>
+
+    <!-- Main Container -->
+    <div class="max-w-6xl mx-auto px-4 py-12">
+
+        <!-- Product Card -->
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden
+                    grid grid-cols-1 md:grid-cols-2 gap-8 p-6 md:p-10">
+
+            <!-- Product Image -->
+            <div class="flex items-center justify-center bg-gray-50 rounded-xl p-6">
+
+                <img src="{{ product.image }}"
+                     alt="{{ product.name }}"
+                     class="w-full max-w-md h-96 object-contain
+                            rounded-xl transition duration-500
+                            hover:scale-110 cursor-zoom-in">
+
+            </div>
+
+            <!-- Product Information -->
+            <div class="flex flex-col justify-center">
+
+                <span class="bg-blue-100 text-blue-700 text-sm
+                             font-semibold px-4 py-2 rounded-full
+                             w-fit mb-4">
+                    {{ product.category }}
+                </span>
+
+                <h2 class="text-3xl md:text-4xl font-bold
+                           text-gray-800 mb-4">
+                    {{ product.name }}
+                </h2>
+
+                <p class="text-gray-500 text-lg leading-relaxed mb-5">
+                    {{ product.description }}
+                </p>
+
+                <!-- Rating -->
+                <div class="flex items-center gap-2 mb-5">
+                    <span class="text-yellow-500 text-xl">
+                        ⭐⭐⭐⭐⭐
+                    </span>
+
+                    <span class="text-gray-500 text-sm">
+                        {{ product.rating }} / 5 Rating
+                    </span>
+                </div>
+
+                <!-- Price -->
+                <div class="mb-5">
+                    <p class="text-3xl font-bold text-green-600">
+                        ₹{{ product.price }}
+                    </p>
+                </div>
+
+                <!-- Stock -->
+                <div class="mb-6">
+
+                    {% if product.stock > 0 %}
+                        <span class="text-green-600 font-semibold">
+                            ✓ In Stock ({{ product.stock }} available)
+                        </span>
+                    {% else %}
+                        <span class="text-red-600 font-semibold">
+                            ✕ Out of Stock
+                        </span>
+                    {% endif %}
+
+                </div>
+
+                <!-- Quantity -->
+                <div class="mb-6">
+
+                    <label class="block text-gray-700 font-semibold mb-3">
+                        Select Quantity
+                    </label>
+
+                    <div class="flex items-center gap-4">
+
+                        <button onclick="changeQuantity(-1)"
+                            class="bg-gray-200 hover:bg-gray-300
+                                   text-gray-800 font-bold text-xl
+                                   w-10 h-10 rounded-lg transition">
+                            -
+                        </button>
+
+                        <input type="number"
+                               id="quantity"
+                               value="1"
+                               min="1"
+                               max="{{ product.stock }}"
+                               readonly
+                               class="w-16 text-center border border-gray-300
+                                      rounded-lg py-2 font-semibold">
+
+                        <button onclick="changeQuantity(1)"
+                            class="bg-gray-200 hover:bg-gray-300
+                                   text-gray-800 font-bold text-xl
+                                   w-10 h-10 rounded-lg transition">
+                            +
+                        </button>
+
+                    </div>
+                </div>
+
+                <!-- Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4">
+
+                    <button onclick="addToCart()"
+                        {% if product.stock <= 0 %}disabled{% endif %}
+                        class="flex-1 bg-blue-600 hover:bg-blue-700
+                               disabled:bg-gray-400 text-white
+                               font-bold py-3 px-6 rounded-xl
+                               shadow-md transition duration-300
+                               hover:-translate-y-1">
+
+                        🛒 Add to Cart
+
+                    </button>
+
+                    <button onclick="toggleWishlist(this)"
+                        class="flex-1 border-2 border-pink-500
+                               text-pink-500 hover:bg-pink-500
+                               hover:text-white font-bold py-3 px-6
+                               rounded-xl transition duration-300">
+
+                        ♡ Add to Wishlist
+
+                    </button>
+
+                </div>
+
+                <!-- Message -->
+                <p id="message"
+                   class="mt-5 text-center font-semibold">
+                </p>
+
+                <!-- Extra Information -->
+                <div class="border-t mt-8 pt-5 space-y-3 text-gray-600">
+
+                    <p>🚚 Free Delivery Available</p>
+
+                    <p>🔒 Secure Payment</p>
+
+                    <p>↩️ Easy Returns</p>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JavaScript -->
+    <script>
+
+        function changeQuantity(value) {
+
+            let quantity = document.getElementById("quantity");
+
+            let current = parseInt(quantity.value);
+
+            let max = parseInt(quantity.max);
+
+            let updated = current + value;
+
+            if (updated >= 1 && updated <= max) {
+                quantity.value = updated;
+            }
+
+        }
+
+        function addToCart() {
+
+            let quantity = document.getElementById("quantity").value;
+
+            let message = document.getElementById("message");
+
+            message.innerHTML =
+                "✓ " + quantity + " product(s) selected!";
+
+            message.className =
+                "mt-5 text-center font-semibold text-green-600";
+
+        }
+
+        function toggleWishlist(button) {
+
+            if (button.innerHTML.includes("Add to Wishlist")) {
+
+                button.innerHTML = "❤️ Added to Wishlist";
+
+                button.classList.add("bg-pink-500", "text-white");
+
+            } else {
+
+                button.innerHTML = "♡ Add to Wishlist";
+
+                button.classList.remove("bg-pink-500", "text-white");
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>

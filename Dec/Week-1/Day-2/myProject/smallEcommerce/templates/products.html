@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body>
+    <h1>This is products Page</h1>
+    {{data}}
+
+    <div>
+        {% for product in data %}
+        
+        <div>
+            <h2>{{ product.name }}</h2>
+            <img src="{{ product.image }}" alt="{{ product.name }}" width="200">
+            <p>Category: {{ product.category }}</p>
+            <p>{{ product.description }}</p>
+            <p>Price: ${{ product.price }}</p>
+            <p>Stock: {{ product.stock }}</p>
+            <p>Rating: {{ product.rating }} stars</p>
+
+            <a href="{% url 'product_detail' product.id %}">View Details</a>
+        </div>
+        {% endfor %}
+    </div>
+</body>
+</html>
