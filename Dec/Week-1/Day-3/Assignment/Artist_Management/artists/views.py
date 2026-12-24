@@ -165,3 +165,59 @@ def get_artists(request):
         "previous_page": page - 1 if page > 1 else None,
         "data": serializer.data
     }, status=status.HTTP_200_OK)
+
+
+@api_view(['PUT'])
+def edit_artist(request, id):
+
+    try:
+        # Find artist using ID
+        artist = Artist.objects.get(id=id)
+
+        # Update artist details
+        serializer = ArtistSerializer(
+            artist,
+            data=request.data,
+            partial=True
+        )
+
+        if serializer.is_valid():
+            serializer.save()
+
+            return Response({
+                "message": "Artist updated successfully",
+                "data": serializer.data
+            }, status=status.HTTP_200_OK)
+
+        return Response({
+            "message": "Validation failed",
+            "errors": serializer.errors
+        }, status=status.HTTP_400_BAD_REQUEST)
+
+    except Artist.DoesNotExist:
+        return Response({
+            "message": "Artist not found"
+        }, status=status.HTTP_404_NOT_FOUND)
+
+
+@api_view(['DELETE'])
+def delete_artist(request, id):
+
+    try:
+        # Find artist using ID
+        artist = Artist.objects.get(id=id)
+
+        # Delete artist
+        artist.delete()
+
+        return Response({
+            "message": "Artist deleted successfully",
+            "data": {
+                "id": id
+            }
+        }, status=status.HTTP_200_OK)
+
+    except Artist.DoesNotExist:
+        return Response({
+            "message": "Artist not found"
+        }, status=status.HTTP_404_NOT_FOUND)
